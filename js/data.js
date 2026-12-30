@@ -27,13 +27,13 @@ export function stats(car, up = {}) {
 }
 
 export const TRACKS = [
-  { id: 'halden', name: 'Port Halden', kind: 'Urban streets', time: 'Night, after rain', stars: 0, laps: 2, seed: 11, width: 10, start: .34,
+  { id: 'halden', name: 'Port Halden', kind: 'Urban streets', time: 'Sunset, after rain', stars: 0, laps: 2, seed: 11, width: 10, start: .34,
     blurb: 'Square corners, wet asphalt and a freight yard you can cut through.',
     poly: [[0, 0, -270, 85], [0, 0, 300, 70], [215, 6, 380, 90], [215, 12, 590, 70], [580, 14, 590, 105], [650, 8, 230, 110], [440, 3, 110, 62], [440, 0, -110, 62], [670, 0, -240, 78], [560, 0, -450, 95], [190, 0, -450, 90]],
     cuts: [{ from: .475, to: .675, side: 1, pull: .3, ramp: .45 }, { from: .265, to: .405, side: -1, pull: .3 }],
     ramps: [{ at: .115, d: -4, w: 2.8 }, { at: .735, d: 3.5, w: 2.8, roll: 1 }, { at: .925, d: 4, w: 2.8 }],
     obstacles: [{ kind: 'traffic', every: 120, first: 110, v: 19 }, { kind: 'cones', every: 230, first: 170 }], tunnels: [[.545, .595]] },
-  { id: 'veyra', name: 'Costa Veyra', kind: 'Coastal road', time: 'Clear morning', stars: 2, laps: 2, seed: 23, width: 10, start: .3,
+  { id: 'veyra', name: 'Costa Veyra', kind: 'Coastal road', time: 'Golden hour', stars: 2, laps: 2, seed: 23, width: 10, start: .3,
     blurb: 'Fast sweepers over open water. The cliff road is shorter, if you clear the gap.',
     poly: [[0, 15, -300, 150], [-40, 17, 150, 160], [110, 27, 450, 130], [30, 25, 710, 110], [260, 16, 900, 115], [530, 28, 800, 125], [600, 38, 520, 120], [820, 24, 350, 125], [770, 13, 30, 135], [530, 19, -60, 95], [560, 27, -350, 125], [300, 17, -520, 140]],
     cuts: [{ from: .63, to: .80, side: 1, pull: .3, gap: [.5, .565] }, { from: .085, to: .26, side: 1, pull: .3, ramp: .45, roll: 1 }],
