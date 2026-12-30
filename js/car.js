@@ -8,7 +8,7 @@ export const TIERS = [
   { name: 'burn', top: .15, acc: 17, use: 1 / 6.0 },
   { name: 'boost', top: .20, acc: 22, use: 1 / 3.6 },
   { name: 'perfect', top: .22, acc: 26, use: 1 / 4.9 },
-  { name: 'overtide', top: .31, acc: 42, use: 1 / 3.0 }
+  { name: 'overdrive', top: .31, acc: 42, use: 1 / 3.0 }
 ];
 const HALF_L = 2.25, HALF_W = 1.0;
 
@@ -31,7 +31,7 @@ export class Car {
   grade() { return this.path.get(this.path.grade, this.u) * Math.cos(wrapAngle(this.phi - this.path.heading(this.u))); }
 
   // Nitro: tap = burn. Tap again as the bar crosses the marked zone = perfect.
-  // Double-tap on a full bar = overtide.
+  // Double-tap on a full bar = overdrive.
   tapNitro() {
     if (this.wreck || this.nitro <= .02 && !this.tier) return;
     if (!this.tier) {

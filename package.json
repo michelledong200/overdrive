@@ -1,0 +1,10 @@
+{
+  "name": "overdrive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node test/sim.mjs 2",
+    "test:human": "node test/human.mjs 8"
+  }
+}
