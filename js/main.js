@@ -11,7 +11,7 @@ import { Post, QUALITY } from './post.js';
 import { FX } from './fx.js';
 import { Sound } from './audio.js';
 import { S, save, stars, trackStars } from './save.js';
-import { list, note, onBoard, startBoard, submit } from './board.js';
+import { list, submit } from './board.js';
 
 const $ = id => document.getElementById(id), V3 = THREE.Vector3, snd = new Sound(), coarse = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), powerPreference: 'high-performance', antialias: false, stencil: false }); } catch { $('loadmsg').textContent = 'This browser has 3D graphics (WebGL) turned off, so the game cannot start here.'; throw new Error('no webgl'); }
@@ -79,7 +79,7 @@ const outline = t => { t.svg ||= (() => { const m = new Track(t).main, a = Math.
 function drawTracks() {
   const n = stars(); if (TRACKS[S.track].stars > n) S.track = 0; $('tl').innerHTML = TRACKS.map((t, i) => { const L = t.stars > n; return `<button class="trk" data-i="${i}" aria-pressed="${i === S.track}" ${L ? 'disabled' : ''}>${outline(t)}<span><b>${t.name}</b>${L ? `Opens at ${t.stars} stars` : `${t.kind}, ${t.laps} laps`}</span><span class="s">${L ? 'Locked' : trackStars(t) + ' / 9 stars'}</span></button>`; }).join('');
   $('df').innerHTML = DIFFICULTY.map((d, i) => { const b = S.best[TRACKS[S.track].id]?.[i]; return `<button data-d="${i}" aria-pressed="${i === S.diff}">${d.name}<small>${b ? 'Best: ' + ord(b) : 'Pays x' + d.pay}</small></button>`; }).join('');
-  sel = myIndex(); const t = TRACKS[S.track], me = mySpec().rating, want = eventRating(S.track, S.diff), gap = want - me; $('brief').innerHTML = `${t.blurb} ${t.time}.<br><b>${CARS[sel].name}, rated ${me}.</b> Rivals are rated about ${want}${gap > 60 ? ', so expect to be outpaced on the straights.' : gap > 0 ? ', a fair fight.' : ', so you have the faster car.'}${(b => b ? `<br><b>Time to beat today: ${fmtTime(b.t)}</b>, ${b.me ? 'set by you' : 'by ' + esc(b.name)}.` : '<br>Nobody has set a time here today.')(list(t.id)[0])}`;
+  sel = myIndex(); const t = TRACKS[S.track], me = mySpec().rating, want = eventRating(S.track, S.diff), gap = want - me; $('brief').innerHTML = `${t.blurb} ${t.time}.<br><b>${CARS[sel].name}, rated ${me}.</b> Rivals are rated about ${want}${gap > 60 ? ', so expect to be outpaced on the straights.' : gap > 0 ? ', a fair fight.' : ', so you have the faster car.'}${(b => `<br><b>Time to beat today: ${fmtTime(b.t)}</b>, set by ${b.me ? 'you' : b.name}.`)(list(t.id, S.diff)[0])}`;
 }
 const ord = n => n + (['', 'st', 'nd', 'rd'][n] || 'th');
 function drawGarage() {
@@ -138,19 +138,17 @@ function onEvent(type, c, d) {
   else if (type === 'driftEnd' && me) { const p = pts(Math.round(d * 40)); if (d > 1.7) say(`Drift ${d.toFixed(1)} s`, p); } else if (type === 'spin' && me) { snd.play('spin'); say('360', pts(40)); } else if (type === 'near' && me) { snd.play('near'); say('Near miss', pts(40)); } else if (type === 'cut' && me) say('Shortcut', pts(50), '#5dffd9'); else if (type === 'respawn' && me) { post.first = true; G.camH = P.phi; G.camY = P.y; }
   else if (type === 'lap' && me) { snd.play('lap'); say(d === race.laps - 1 ? 'Final lap' : `Lap ${d + 1}`, fmtTime(c.stat.laps.at(-1))); } else if (type === 'finish' && c === P && !pub) { G.over = 3.4; G.style = G.style | 0; $('big').textContent = ''; say(d === 1 ? 'Victory' : `Finished ${ord(d)}`, '', d < 4 ? '#ffd98a' : ''); snd.play(d < 4 ? 'win' : 'lose'); $('tip').textContent = ''; slowmo(.35, .8); }
 }
-// Today's fastest players, in place of the rival finishing order.
-const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// Today's fastest times: the AI rivals and the player, in place of the finishing order.
 function drawBoard() {
-  const el = $('bd'); if (!el || G.state !== 'res' || !G.run) return; const t = TRACKS.find(t => t.id === G.run.id), L = list(t.id), top = L[0], me = L.findIndex(r => r.me), rows = L.map((r, i) => ({ ...r, n: i + 1 })), show = rows.slice(0, 10); if (me > 9) show.push(rows[me]);
-  el.innerHTML = `<h3>Fastest today, ${t.name}</h3>${top ? `<p class="beat"><b>${fmtTime(top.t)}</b><span>${top.me ? 'You hold the time to beat' : `Time to beat, set by ${esc(top.name)}. This run was ${(G.run.t - top.t).toFixed(2)} s slower.`}</span></p>` : ''}<table>${show.map(r => `<tr class="${r.me ? 'me' : ''}"><td>${r.n}</td><td>${esc(r.name)}</td><td>${CARS[r.car].name}, ${DIFFICULTY[r.diff].name}</td><td>${fmtTime(r.t)}</td></tr>`).join('')}</table><p class="nt">${note()}</p>`;
+  const { id, diff, t } = G.run, L = list(id, diff), top = L[0], hold = top.me;
+  $('bd').innerHTML = `<h3>Fastest today: ${TRACKS.find(q => q.id === id).name}, ${DIFFICULTY[diff].name}</h3><p class="beat"><b>${fmtTime(top.t)}</b><span>${hold ? `You hold the time to beat, by ${(L[1].t - top.t).toFixed(2)} s.` : `Time to beat, set by ${top.name}. This run was ${(t - top.t).toFixed(2)} s slower.`}</span></p><table>${L.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}</td><td>${r.name}</td><td>${CARS[r.car].name}</td><td>${fmtTime(r.t)}</td></tr>`).join('')}</table><p class="nt">Everyone but you is an AI driver. New times every day at midnight.</p>`;
 }
-onBoard(() => { drawBoard(); if (G.state === 'tracks') drawTracks(); });
 function results() {
   const P = race.player, n = track.n, D = DIFFICULTY[S.diff], id = track.def.id, est = c => c.finished || race.time + (race.laps * n - c.prog) * track.main.step / Math.max(35, (c.prog * track.main.step) / race.time), order = [...race.cars].sort((a, b) => est(a) - est(b)), pos = P.place_, t0 = est(order[0]), before = stars();
-  const had = S.best[id]?.[S.diff] || 9, prize = Math.round(PAY[pos - 1] * D.pay), newStars = Math.max(0, starsFor(pos) - starsFor(had)), bonus = newStars * 1000, bt = S.times[id], lap = Math.min(...P.stat.laps), rec = !bt || lap < bt; (S.best[id] ||= {})[S.diff] = Math.min(had, pos); if (rec) S.times[id] = lap; S.races++; S.credits += prize + G.style + bonus; save(); submit(id, { t: Math.round(P.finished * 100) / 100, car: sel, diff: S.diff });
+  const had = S.best[id]?.[S.diff] || 9, prize = Math.round(PAY[pos - 1] * D.pay), newStars = Math.max(0, starsFor(pos) - starsFor(had)), bonus = newStars * 1000, bt = S.times[id], lap = Math.min(...P.stat.laps), rec = !bt || lap < bt; (S.best[id] ||= {})[S.diff] = Math.min(had, pos); if (rec) S.times[id] = lap; S.races++; S.credits += prize + G.style + bonus; save(); submit(id, S.diff, { t: Math.round(P.finished * 100) / 100, car: sel });
   const after = stars(), open = TRACKS.find(t => t.stars > before && t.stars <= after), s = P.stat, row = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
   $('rw').innerHTML = `<h2>${pos === 1 ? 'Victory' : ord(pos) + ' place'}</h2><div id="bd"></div><div><h3>Your race</h3><dl>${row('Race time', fmtTime(P.finished))}${pos > 1 ? row('Behind the winner', '+' + (P.finished - t0).toFixed(2) + ' s') : ''}${row('Best lap' + (rec ? ' (new record)' : ''), fmtTime(lap))}${row('Top speed', kmh(s.top) + ' km/h')}${row('Drifted', Math.round(s.drift) + ' m')}${row('In the air', s.air.toFixed(1) + ' s')}${row('Takedowns', s.ko)}${row('Perfect nitros', s.perfect + s.over)}${row('Wrecks', s.wrecks)}</dl><h3>Winnings</h3><dl>${row('Finish', prize.toLocaleString('en'))}${row('Style', G.style.toLocaleString('en'))}${newStars ? row(`${newStars} new ${newStars === 1 ? 'star' : 'stars'}`, bonus.toLocaleString('en')) : ''}<dt class="tot">Total credits</dt><dd class="tot">${(prize + G.style + bonus).toLocaleString('en')}</dd></dl>${open ? `<p style="color:var(--tide);font-weight:600">New track open: ${open.name}</p>` : ''}</div><div class="act"><button class="go" id="rN">${open ? 'Race ' + open.name : 'Choose next race'}</button><button class="alt" id="rA">Race again</button><button class="alt" id="rG">Garage</button></div>`;
-  G.state = 'res'; show('res'); G.run = { id, t: P.finished }; drawBoard(); on('rN', () => { if (open) S.track = TRACKS.indexOf(open); race = null; openTracks(); }); on('rA', startRace); on('rG', () => { race = null; openGarage(); }); $('rN').focus();
+  G.state = 'res'; show('res'); G.run = { id, diff: S.diff, t: P.finished }; drawBoard(); on('rN', () => { if (open) S.track = TRACKS.indexOf(open); race = null; openTracks(); }); on('rA', startRace); on('rG', () => { race = null; openGarage(); }); $('rN').focus();
 }
 
 // ---------- Cameras ----------
@@ -220,5 +218,5 @@ self.overdrive = { G, S, get race() { return race; }, get track() { return track
 
 (async () => {
   try { await Promise.race([Promise.all([document.fonts.load('italic 800 40px "Barlow Condensed"'), document.fonts.load('600 20px "Barlow Condensed"')]), pause(2500)]); } catch { }
-  $('loadmsg').textContent = 'Warming up'; resize(); if (TRACKS[S.track].stars > stars()) S.track = 0; await loadWorld(S.track); toMenu(); startBoard(); requestAnimationFrame(t => { last = t; frame(t); setTimeout(reveal, 200); });
+  $('loadmsg').textContent = 'Warming up'; resize(); if (TRACKS[S.track].stars > stars()) S.track = 0; await loadWorld(S.track); toMenu(); requestAnimationFrame(t => { last = t; frame(t); setTimeout(reveal, 200); });
 })();

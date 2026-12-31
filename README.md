@@ -1,87 +1,17 @@
-# Overdrive
+# Overdrive: a 3D racing game made by prompting AI
 
-A 3D arcade racer that runs in the browser. Seven rivals, four tracks, six cars, and a nitro bar you fill by drifting.
+This repo shows how far four prompts to Claude can go: a playable 3D arcade racer, then a full graphics rebuild. It has the game, the exact prompts, and a guide to prompting for realistic graphics.
 
-Every car, building, texture, cloud and sound is generated in code. There are no downloaded models, images or audio files. It was built by prompting Claude, and this README covers how, including the full prompts.
+![The same track after prompt 1 and after prompt 2](docs/before-after.jpg)
 
-![Port Halden, wet road at sunset](docs/port-halden.jpg)
+Every car, building, texture, cloud and sound is generated in code. There are no downloaded models, images or audio files.
+
+**Contents:** [Prompting guide](#how-to-prompt-ai-for-realistic-graphics) · [Full prompts](#the-full-prompts) · [What each round improved](#what-we-improved) · [Run it](#run-it) · [Controls](#controls) · [Code map](#code-map) · [Known limits](#known-limits) · [License](#license)
 
 | | |
 |---|---|
-| ![Costa Veyra](docs/costa-veyra.jpg) | ![Skarn Pass](docs/skarn-pass.jpg) |
-| ![Cirrus Array](docs/cirrus-array.jpg) | ![Garage](docs/garage.jpg) |
-
-**Contents:** [Run it](#run-it) · [Controls](#controls) · [What we improved](#what-we-improved) · [How to prompt AI for realistic graphics](#how-to-prompt-ai-for-realistic-graphics) · [Full prompts](#the-full-prompts) · [Code map](#code-map) · [Known limits](#known-limits)
-
-## Run it
-
-There is no build step. The page needs a web server, because browsers block modules opened straight from disk.
-
-```sh
-git clone https://github.com/michelledong200/overdrive.git
-cd overdrive
-npm start          # or: python3 -m http.server 8000
-```
-
-Open <http://localhost:8000>. three.js 0.160.0 and the fonts load from a CDN, so you need to be online.
-
-`npm test` races the AI on every track without graphics. `npm run test:human` does the same with a deliberately clumsy keyboard player. Both need Node.
-
-## Controls
-
-| Action | Key |
-|---|---|
-| Steer | A, D or arrow keys |
-| Accelerate | W or up |
-| Brake, or drift while steering | S or down |
-| 360 spin | Double-tap S |
-| Nitro | Space |
-| Perfect nitro | Space again as the bar crosses the white zone |
-| Overdrive | Double-tap Space on a full bar |
-| Camera, reset, pause | C, R, Esc |
-
-Gamepad and touch controls are built in too.
-
-## What we improved
-
-### Version 1: a complete game
-
-- Arcade driving model with drifting, jumps, barrel rolls, takedowns and slipstreaming
-- Four-stage nitro: burn, boost, perfect and Overdrive
-- Seven rivals with aggressive, balanced or defensive styles. They drive the same physics as the player, and they never get extra speed to catch up
-- Four tracks, each with two shortcuts
-- Six cars, upgrades, paint, credits, stars and three difficulties
-- Rookie made easier after a clumsy test bot averaged about fifth in the first race
-
-### Version 2: realistic rendering
-
-| Before | After |
-|---|---|
-| ![Before](docs/before.jpg) | ![After](docs/port-halden.jpg) |
-
-The same track in both. The scene also moved from night to sunset, so part of the difference is the lighting.
-
-| Area | Before | After |
-|---|---|---|
-| Sky | Colour gradient | Rayleigh and Mie scattering with ray-marched clouds |
-| Surfaces | Flat colours | Six procedural PBR materials with normal, roughness and occlusion maps |
-| Road | One painted texture | Aggregate, cracks, repairs, worn paint, tyre tracks, damp patches and puddles |
-| Reflections | Static environment map | Planar mirror on wet roads, plus a live reflection cube on the player's car |
-| Light | Midday or night | Low sun, long shadows, haze coloured by the sky, shadowed light shafts |
-| Buildings | Flat lit windows | Rooms traced behind the glass, brick, shopfronts |
-| Trees | Stacked cones | Leaf cards with wind, and picture cards at a distance |
-| Cars | A few thousand triangles | About 95,000 each: clear-coat paint, tinted glass, cockpit, drilled discs, treaded tyres |
-| Motion blur | Zoom blur over the whole screen | Per-pixel velocity blur that leaves the player's car sharp |
-| Nitro | Orange cones | Blue flames with shock diamonds, heat haze and a wider view |
-| Colour | Basic tone mapping | HDR, bloom, ACES and a colour grade per track |
-| Settings | Auto, High, Low | Auto, Low, Medium, High and Ultra |
-
-### Version 3: Overdrive
-
-- Renamed from Overtide to Overdrive. Saves from the old name still load
-- The results screen now shows the fastest players of the day on that track, with the time to beat, instead of the finishing order of the AI rivals
-- The time to beat also shows when you choose a track
-- The day resets at midnight Pacific for everyone
+| ![Port Halden](docs/port-halden.jpg) | ![Costa Veyra](docs/costa-veyra.jpg) |
+| ![Skarn Pass](docs/skarn-pass.jpg) | ![Cirrus Array](docs/cirrus-array.jpg) |
 
 ## How to prompt AI for realistic graphics
 
@@ -300,6 +230,87 @@ how we improved the game, the prompts used. make a read me about how to prompt A
 
 </details>
 
+<details>
+<summary><b>Prompt 4: bots on the leaderboard, and going public</b></summary>
+
+```text
+Ignore it then, have the leaderboard be with bots. this project is for prompting AI. make a X post for this project, and have this public on Github for anyone to use and see how it was made
+```
+
+</details>
+
+## What we improved
+
+### Version 1: a complete game
+
+- Arcade driving model with drifting, jumps, barrel rolls, takedowns and slipstreaming
+- Four-stage nitro: burn, boost, perfect and Overdrive
+- Seven rivals with aggressive, balanced or defensive styles. They drive the same physics as the player, and they never get extra speed to catch up
+- Four tracks, each with two shortcuts
+- Six cars, upgrades, paint, credits, stars and three difficulties
+- Rookie made easier after a clumsy test bot averaged about fifth in the first race
+
+### Version 2: realistic rendering
+
+| Before | After |
+|---|---|
+| ![Before](docs/before.jpg) | ![After](docs/port-halden.jpg) |
+
+The same track in both. The scene also moved from night to sunset, so part of the difference is the lighting.
+
+| Area | Before | After |
+|---|---|---|
+| Sky | Colour gradient | Rayleigh and Mie scattering with ray-marched clouds |
+| Surfaces | Flat colours | Six procedural PBR materials with normal, roughness and occlusion maps |
+| Road | One painted texture | Aggregate, cracks, repairs, worn paint, tyre tracks, damp patches and puddles |
+| Reflections | Static environment map | Planar mirror on wet roads, plus a live reflection cube on the player's car |
+| Light | Midday or night | Low sun, long shadows, haze coloured by the sky, shadowed light shafts |
+| Buildings | Flat lit windows | Rooms traced behind the glass, brick, shopfronts |
+| Trees | Stacked cones | Leaf cards with wind, and picture cards at a distance |
+| Cars | A few thousand triangles | About 95,000 each: clear-coat paint, tinted glass, cockpit, drilled discs, treaded tyres |
+| Motion blur | Zoom blur over the whole screen | Per-pixel velocity blur that leaves the player's car sharp |
+| Nitro | Orange cones | Blue flames with shock diamonds, heat haze and a wider view |
+| Colour | Basic tone mapping | HDR, bloom, ACES and a colour grade per track |
+| Settings | Auto, High, Low | Auto, Low, Medium, High and Ultra |
+
+### Version 3: Overdrive
+
+- Renamed from Overtide to Overdrive. Saves from the old name still load
+- The results screen shows the fastest times of the day on that track and difficulty, with the time to beat
+- The other names on the board are the seven AI drivers, and the game says so. Their times come from simulated races and change every day
+- The time to beat also shows when you choose a track
+
+![Daily leaderboard](docs/leaderboard.jpg)
+
+## Run it
+
+There is no build step. The page needs a web server, because browsers block modules opened straight from disk.
+
+```sh
+git clone https://github.com/michelledong200/overdrive.git
+cd overdrive
+npm start          # or: python3 -m http.server 8000
+```
+
+Open <http://localhost:8000>. three.js 0.160.0 and the fonts load from a CDN, so you need to be online.
+
+`npm test` races the AI on every track without graphics. `npm run test:human` does the same with a deliberately clumsy keyboard player. Both need Node.
+
+## Controls
+
+| Action | Key |
+|---|---|
+| Steer | A, D or arrow keys |
+| Accelerate | W or up |
+| Brake, or drift while steering | S or down |
+| 360 spin | Double-tap S |
+| Nitro | Space |
+| Perfect nitro | Space again as the bar crosses the white zone |
+| Overdrive | Double-tap Space on a full bar |
+| Camera, reset, pause | C, R, Esc |
+
+Gamepad and touch controls are built in too.
+
 ## Code map
 
 | File | What it does |
@@ -311,12 +322,16 @@ how we improved the game, the prompts used. make a read me about how to prompt A
 | `js/textures.js`, `js/surface.js`, `js/sky.js` | Procedural materials, road and building shaders, sky |
 | `js/post.js` | Reflections, occlusion, light shafts, blur, bloom and grading |
 | `js/fx.js`, `js/audio.js` | Particles, and synthesised sound and music |
-| `js/board.js`, `js/save.js` | Daily leaderboard and saved progress |
+| `js/board.js`, `js/save.js` | Daily leaderboard against the AI drivers, and saved progress |
 | `js/main.js`, `index.html` | Menus, HUD, cameras and the main loop |
 
 ## Known limits
 
-- **Leaderboard:** shared times work only in the version hosted on claude.ai, for people with permission to post. A copy run from this repo shows only your own times. Times are sent by the browser, so a determined player could fake one.
+- **Leaderboard:** you race the AI drivers' times, not other people's.
 - **Performance:** not yet measured on a real graphics card. Tests ran with software rendering, which checks that frames are correct but not how fast they are.
 - **Realism:** it looks like a stylised racer, not a scanned one. Matching a studio game would take professionally made models.
 - **Progress** is saved in one browser and does not move between devices.
+
+## License
+
+[MIT](LICENSE). Use, change and share it freely. The gameplay was inspired by Asphalt 9: Legends, but this project is not affiliated with it and uses none of its assets.
