@@ -2,7 +2,7 @@
 
 This repo shows how far four prompts to Claude can go: a playable 3D arcade racer, then a full graphics rebuild. It has the game, the exact prompts, and a guide to prompting for realistic graphics.
 
-![The same track after prompt 1 and after prompt 2](docs/before-after.jpg)
+![The same corner after prompt 1 and after prompt 2](docs/before-after.jpg)
 
 Every car, building, texture, cloud and sound is generated in code. There are no downloaded models, images or audio files.
 
@@ -254,9 +254,9 @@ Ignore it then, have the leaderboard be with bots. this project is for prompting
 
 | Before | After |
 |---|---|
-| ![Before](docs/before.jpg) | ![After](docs/port-halden.jpg) |
+| ![Before](docs/before.jpg) | ![After](docs/after.jpg) |
 
-The same track in both. The scene also moved from night to sunset, so part of the difference is the lighting.
+The same car at the same point on Skarn Pass. The sun is slightly lower in the second one, as the prompt asked.
 
 | Area | Before | After |
 |---|---|---|
